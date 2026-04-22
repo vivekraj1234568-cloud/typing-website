@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TypeMaster Pro</title>
+  <link rel="stylesheet" href="main.css" />
+  <link rel="stylesheet" href="animations.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- Animated Background -->
+<div class="bg-grid"></div>
+<div class="bg-particles" id="particles"></div>
+
+<!-- NAV -->
+<nav class="navbar" id="navbar">
+  <div class="nav-logo">
+    <span class="logo-icon">⌨</span>
+    <span class="logo-text">TYPE<span class="accent">MASTER</span></span>
+  </div>
+  <div class="nav-links" id="navLinks">
+    <a href="#" onclick="showSection('home')" class="nav-link active">Home</a>
+    <a href="#" onclick="showSection('lessons')" class="nav-link">Lessons</a>
+    <a href="#" onclick="showSection('practice')" class="nav-link">Practice</a>
+    <a href="#" onclick="showSection('multiplayer')" class="nav-link">Multiplayer</a>
+    <a href="#" onclick="showSection('games')" class="nav-link">Games</a>
+    <a href="#" onclick="showSection('leaderboard')" class="nav-link">Leaderboard</a>
+  </div>
+  <div class="nav-user" id="navUser">
+    <button class="btn-glow" onclick="showSection('auth')">Login / Register</button>
+  </div>
+  <button class="hamburger" id="hamburger" onclick="toggleMenu()">☰</button>
+</nav>
+
+<!-- SECTIONS -->
+<main id="app">
+
+  <!-- HOME SECTION -->
+  <section id="sec-home" class="section active">
+    <div class="hero">
+      <div class="hero-content">
+        <div class="hero-badge">🚀 The Ultimate Typing Experience</div>
+        <h1 class="hero-title">
+          Master The Art Of<br/>
+          <span class="type-animation" id="heroTypeAnim"></span>
+        </h1>
+        <p class="hero-sub">Race friends, complete lessons, earn certificates, and become a typing legend.</p>
+        <div class="hero-btns">
+          <button class="btn-primary" onclick="showSection('practice')">Start Typing Now</button>
+          <button class="btn-secondary" onclick="showSection('multiplayer')">Play with Friends</button>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-card"><span class="stat-num" data-target="12400">0</span><span class="stat-label">Users</span></div>
+          <div class="stat-card"><span class="stat-num" data-target="98">0</span><span class="stat-label">Lessons</span></div>
+          <div class="stat-card"><span class="stat-num" data-target="500">0</span><span class="stat-label">Avg WPM</span></div>
+        </div>
+      </div>
+      <div class="hero-keyboard">
+        <div class="keyboard-anim" id="keyboardAnim"></div>
+      </div>
+    </div>
+
+    <!-- Features -->
+    <div class="features-grid">
+      <div class="feat-card" onclick="showSection('lessons')">
+        <div class="feat-icon">📚</div>
+        <h3>Structured Lessons</h3>
+        <p>30+ lessons from beginner to expert with live progress tracking</p>
+      </div>
+      <div class="feat-card" onclick="showSection('multiplayer')">
+        <div class="feat-icon">🏎️</div>
+        <h3>Multiplayer Races</h3>
+        <p>Create private rooms and race your friends in real-time</p>
+      </div>
+      <div class="feat-card" onclick="showSection('games')">
+        <div class="feat-icon">🎮</div>
+        <h3>Typing Games</h3>
+        <p>Fun mini-games to improve speed while having a blast</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon">🏆</div>
+        <h3>Certificates</h3>
+        <p>Download personalized certificates with your WPM & accuracy</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- AUTH SECTION -->
+  <section id="sec-auth" class="section">
+    <div class="auth-container">
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchAuthTab('login')">Login</button>
+        <button class="auth-tab" onclick="switchAuthTab('register')">Register</button>
+      </div>
+      <div id="authLogin" class="auth-form active">
+        <h2>Welcome Back!</h2>
+        <input type="text" id="loginName" placeholder="Username" class="input-field"/>
+        <input type="password" id="loginPass" placeholder="Password" class="input-field"/>
+        <button class="btn-primary full-w" onclick="doLogin()">Login</button>
+        <p class="auth-msg" id="loginMsg"></p>
+      </div>
+      <div id="authRegister" class="auth-form">
+        <h2>Join TypeMaster</h2>
+        <input type="text" id="regName" placeholder="Username" class="input-field"/>
+        <input type="email" id="regEmail" placeholder="Email" class="input-field"/>
+        <input type="password" id="regPass" placeholder="Password" class="input-field"/>
+        <button class="btn-primary full-w" onclick="doRegister()">Register</button>
+        <p class="auth-msg" id="regMsg"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- LESSONS SECTION -->
+  <section id="sec-lessons" class="section">
+    <div class="section-header">
+      <h2>📚 Lessons</h2>
+      <p>Progress through structured typing lessons</p>
+    </div>
+    <div class="lessons-grid" id="lessonsGrid"></div>
+  </section>
+
+  <!-- LESSON DETAIL (typing exercise) -->
+  <section id="sec-lesson-detail" class="section">
+    <div class="lesson-header">
+      <button class="btn-back" onclick="showSection('lessons')">← Back</button>
+      <h2 id="lessonTitle">Lesson</h2>
+    </div>
+    <div class="typing-arena" id="lessonArena">
+      <div class="stats-bar">
+        <div class="stat-box"><span id="lessonWPM">0</span><label>WPM</label></div>
+        <div class="stat-box"><span id="lessonAcc">100</span><label>Accuracy %</label></div>
+        <div class="stat-box"><span id="lessonTime">0</span><label>Seconds</label></div>
+        <div class="stat-box"><span id="lessonProgress">0%</span><label>Progress</label></div>
+      </div>
+      <div class="text-display" id="lessonText"></div>
+      <textarea class="typing-input" id="lessonInput" placeholder="Start typing here..." spellcheck="false" autocomplete="off"></textarea>
+      <div class="lesson-controls">
+        <button class="btn-secondary" onclick="restartLesson()">🔄 Restart</button>
+      </div>
+    </div>
+    <div class="result-modal hidden" id="lessonResult">
+      <div class="result-card">
+        <div class="result-icon">🎉</div>
+        <h2>Lesson Complete!</h2>
+        <div class="result-stats" id="resultStats"></div>
+        <button class="btn-primary" onclick="downloadCertificate()">📜 Download Certificate</button>
+        <button class="btn-secondary" onclick="showSection('lessons')">Back to Lessons</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRACTICE SECTION -->
+  <section id="sec-practice" class="section">
+    <div class="section-header">
+      <h2>⌨ Free Practice</h2>
+    </div>
+    <div class="practice-controls">
+      <select id="practiceMode" class="select-field" onchange="setPracticeMode()">
+        <option value="words">Words (1 min)</option>
+        <option value="quote">Famous Quote</option>
+        <option value="code">Code Snippet</option>
+        <option value="custom">Custom Text</option>
+      </select>
+      <select id="practiceDuration" class="select-field">
+        <option value="30">30s</option>
+        <option value="60" selected>1 min</option>
+        <option value="120">2 min</option>
+      </select>
+    </div>
+    <div id="customTextArea" class="hidden">
+      <textarea id="customTextInput" class="input-field" rows="3" placeholder="Enter your custom text here..."></textarea>
+      <button class="btn-secondary" onclick="loadCustomText()">Use This Text</button>
+    </div>
+    <div class="typing-arena">
+      <div class="stats-bar">
+        <div class="stat-box"><span id="practiceWPM">0</span><label>WPM</label></div>
+        <div class="stat-box"><span id="practiceAcc">100</span><label>Accuracy %</label></div>
+        <div class="stat-box"><span id="practiceTimer">60</span><label>Time Left</label></div>
+      </div>
+      <div class="text-display" id="practiceText"></div>
+      <textarea class="typing-input" id="practiceInput" placeholder="Start typing to begin..." spellcheck="false" autocomplete="off"></textarea>
+      <button class="btn-secondary" onclick="restartPractice()">🔄 Restart</button>
+    </div>
+    <div class="practice-result hidden" id="practiceResult">
+      <div class="result-card">
+        <h2>🏁 Time's Up!</h2>
+        <div id="practiceResultStats"></div>
+        <button class="btn-primary" onclick="downloadCertificate()">📜 Certificate</button>
+        <button class="btn-secondary" onclick="restartPractice()">Try Again</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MULTIPLAYER SECTION -->
+  <section id="sec-multiplayer" class="section">
+    <div class="section-header">
+      <h2>🏎️ Multiplayer Race</h2>
+      <p>Race your friends in real-time!</p>
+    </div>
+    <div class="mp-lobby" id="mpLobby">
+      <div class="mp-options">
+        <div class="mp-card" onclick="showCreateRoom()">
+          <div class="mp-card-icon">➕</div>
+          <h3>Create Room</h3>
+          <p>Start a new race and invite friends</p>
+        </div>
+        <div class="mp-card" onclick="showJoinRoom()">
+          <div class="mp-card-icon">🔗</div>
+          <h3>Join Room</h3>
+          <p>Enter a room code to join a race</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Create Room Panel -->
+    <div class="mp-panel hidden" id="createRoomPanel">
+      <h3>Create New Room</h3>
+      <select id="mpTextType" class="select-field">
+        <option value="quote">Famous Quote</option>
+        <option value="words">Random Words</option>
+        <option value="code">Code Snippet</option>
+        <option value="custom">Custom Text</option>
+      </select>
+      <div id="mpCustomTextArea" class="hidden">
+        <textarea id="mpCustomText" class="input-field" rows="3" placeholder="Enter race text..."></textarea>
+      </div>
+      <select id="mpMaxPlayers" class="select-field">
+        <option value="2">2 Players</option>
+        <option value="4" selected>4 Players</option>
+        <option value="6">6 Players</option>
+      </select>
+      <button class="btn-primary" onclick="createRoom()">Create Room 🚀</button>
+      <button class="btn-back-sm" onclick="showMpLobby()">← Back</button>
+    </div>
+
+    <!-- Join Room Panel -->
+    <div class="mp-panel hidden" id="joinRoomPanel">
+      <h3>Join a Room</h3>
+      <input type="text" id="joinCodeInput" class="input-field big-input" placeholder="Enter Room Code" maxlength="6" style="text-transform:uppercase;letter-spacing:8px;text-align:center;font-size:2rem"/>
+      <button class="btn-primary" onclick="joinRoom()">Join Race 🏎️</button>
+      <button class="btn-back-sm" onclick="showMpLobby()">← Back</button>
+    </div>
+
+    <!-- Room Waiting Lobby -->
+    <div class="mp-panel hidden" id="roomWaiting">
+      <div class="room-code-display">
+        <span>Room Code:</span>
+        <span class="room-code" id="displayRoomCode">------</span>
+        <button class="btn-copy" onclick="copyRoomCode()">📋 Copy</button>
+      </div>
+      <p class="room-hint">Share this code with your friends!</p>
+      <div class="players-list" id="waitingPlayers"></div>
+      <div class="countdown-display hidden" id="raceCountdown">
+        <span id="countdownNum">3</span>
+      </div>
+      <button class="btn-primary" id="startRaceBtn" onclick="startRace()">Start Race! 🏁</button>
+    </div>
+
+    <!-- Race Track -->
+    <div class="race-area hidden" id="raceArea">
+      <div class="race-tracks" id="raceTracks"></div>
+      <div class="race-typing-area">
+        <div class="stats-bar">
+          <div class="stat-box"><span id="raceWPM">0</span><label>WPM</label></div>
+          <div class="stat-box"><span id="raceAcc">100</span><label>Acc%</label></div>
+          <div class="stat-box"><span id="racePos">1st</span><label>Position</label></div>
+        </div>
+        <div class="text-display" id="raceText"></div>
+        <textarea class="typing-input" id="raceInput" spellcheck="false" autocomplete="off" placeholder="Type here to race..."></textarea>
+      </div>
+      <div class="race-result hidden" id="raceResult">
+        <div class="result-card">
+          <h2 id="raceResultTitle">🏆 Race Complete!</h2>
+          <div id="raceFinalStats"></div>
+          <button class="btn-secondary" onclick="showMpLobby()">Back to Lobby</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAMES SECTION -->
+  <section id="sec-games" class="section">
+    <div class="section-header">
+      <h2>🎮 Typing Games</h2>
+    </div>
+    <div class="games-grid">
+      <div class="game-card" onclick="startGame('wordfall')">
+        <div class="game-thumb">🌧️</div>
+        <h3>Word Rain</h3>
+        <p>Type falling words before they hit the ground!</p>
+        <span class="game-badge">Popular</span>
+      </div>
+      <div class="game-card" onclick="startGame('zombie')">
+        <div class="game-thumb">🧟</div>
+        <h3>Zombie Survival</h3>
+        <p>Type words to defeat zombies closing in!</p>
+        <span class="game-badge">Action</span>
+      </div>
+      <div class="game-card" onclick="startGame('balloon')">
+        <div class="game-thumb">🎈</div>
+        <h3>Balloon Pop</h3>
+        <p>Pop balloons by typing the words on them!</p>
+        <span class="game-badge">Fun</span>
+      </div>
+      <div class="game-card" onclick="startGame('typeracer')">
+        <div class="game-thumb">🚗</div>
+        <h3>Speed Typer</h3>
+        <p>How many words can you type in 60 seconds?</p>
+        <span class="game-badge">Speed</span>
+      </div>
+    </div>
+
+    <!-- Game Canvas Area -->
+    <div id="gameArea" class="hidden">
+      <div class="game-hud">
+        <button class="btn-back" onclick="stopGame()">← Exit Game</button>
+        <span id="gameScore">Score: 0</span>
+        <span id="gameLives">Lives: ❤️❤️❤️</span>
+        <span id="gameLevel">Level: 1</span>
+      </div>
+      <canvas id="gameCanvas"></canvas>
+      <div class="game-input-area">
+        <input type="text" id="gameInput" class="input-field game-input" placeholder="Type the word..." autocomplete="off" spellcheck="false"/>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEADERBOARD SECTION -->
+  <section id="sec-leaderboard" class="section">
+    <div class="section-header">
+      <h2>🏆 Leaderboard</h2>
+    </div>
+    <div class="lb-tabs">
+      <button class="lb-tab active" onclick="loadLeaderboard('wpm')">Top WPM</button>
+      <button class="lb-tab" onclick="loadLeaderboard('accuracy')">Top Accuracy</button>
+      <button class="lb-tab" onclick="loadLeaderboard('lessons')">Most Lessons</button>
+    </div>
+    <div class="lb-table" id="lbTable"></div>
+  </section>
+
+</main>
+
+<!-- CERTIFICATE CANVAS (hidden) -->
+<canvas id="certCanvas" style="display:none"></canvas>
+
+<!-- TOAST NOTIFICATION -->
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="auth.js"></script>
+<script src="lessons.js"></script>
+<script src="practice.js"></script>
+<script src="multiplayer.js"></script>
+<script src="games.js"></script>
+<script src="certificate.js"></script>
+<script src="leaderboard.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
