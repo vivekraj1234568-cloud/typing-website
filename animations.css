@@ -90,6 +90,7 @@
 /* Type animation cursor */
 .type-animation { animation: cursorBlink 1s infinite; }
 
+
 /* Feature cards stagger */
 .feat-card:nth-child(1) { animation: fadeIn 0.6s ease 0.2s both; }
 .feat-card:nth-child(2) { animation: fadeIn 0.6s ease 0.35s both; }

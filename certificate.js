@@ -1,4 +1,4 @@
-// ===== CERTIFICATE.JS =====
+ // ===== CERTIFICATE.JS =====
 
 function downloadCertificate() {
   const user = DB.getCurrentUser();
@@ -185,4 +185,4 @@ function drawStatBox(ctx, cx, cy, color, value, label) {
   ctx.fillStyle = 'rgba(200,220,240,0.6)';
   ctx.font = '12px "Rajdhani", sans-serif';
   ctx.fillText(label, cx, cy + 28);
-}
+}  

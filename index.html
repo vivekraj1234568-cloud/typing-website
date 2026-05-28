@@ -124,7 +124,7 @@
   <!-- LESSON DETAIL (typing exercise) -->
   <section id="sec-lesson-detail" class="section">
     <div class="lesson-header">
-      <button class="btn-back" onclick="showSection('lessons')">← Back</button>
+      <button class="btn-back" onclick="showSection('lessons')">← Back </button>
       <h2 id="lessonTitle">Lesson</h2>
     </div>
     <div class="typing-arena" id="lessonArena">
@@ -146,6 +146,7 @@
         <h2>Lesson Complete!</h2>
         <div class="result-stats" id="resultStats"></div>
         <button class="btn-primary" onclick="downloadCertificate()">📜 Download Certificate</button>
+         
         <button class="btn-secondary" onclick="showSection('lessons')">Back to Lessons</button>
       </div>
     </div>
@@ -357,5 +358,88 @@
 <script src="certificate.js"></script>
 <script src="leaderboard.js"></script>
 <script src="app.js"></script>
+ <script src="footer.js"></script>
 </body>
 </html>
+<!-- ------------ footer code ------------- --> 
+ <!-- FOOTER -->
+<!-- FOOTER -->
+
+<footer class="footer">
+
+    <div class="footer-container">
+
+        <!-- ABOUT -->
+        <div class="footer-box">
+            <h2>⌨ TypeMaster</h2>
+
+            <p>
+                Improve your typing speed and accuracy with fun lessons,
+                multiplayer races, games, and certificates.
+            </p>
+        </div>
+
+
+        <!-- QUICK LINKS -->
+        <div class="footer-box">
+            <h3>Quick Links</h3>
+
+            <a href="#home">🏠 Home</a>
+            <a href="#about">📖 About</a>
+            <a href="#practice">⌨ Practice</a>
+            <a href="#contact">📞 Contact</a>
+        </div>
+
+
+        <!-- CONTACT -->
+        <div class="footer-box" id="contact">
+            <h3>Contact</h3>
+
+            <a href="mailto:yourgmail@gmail.com">
+                📧 yourgmail@gmail.com
+            </a>
+
+            <a href="tel:+919999999999">
+                📱 +91 6203115365
+            </a>
+
+            <a href="#">
+                📍 India
+            </a>
+        </div>
+
+
+        <!-- SOCIAL MEDIA -->
+        <div class="footer-box">
+            <h3>Follow Us</h3>
+
+            <div class="social-icons">
+
+                <a href="https://facebook.com" target="_blank">
+                    Facebook
+                </a>
+
+                <a href="https://instagram.com" target="_blank">
+                    Instagram
+                </a>
+
+                <a href="https://www.linkedin.com/in/vivek-sharma-937485346/" target="_blank">
+                    LinkedIn
+                </a>
+
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- COPYRIGHT -->
+
+    <div class="footer-bottom">
+        <p>
+            © <span id="year"></span> TypeMaster |
+            All Rights Reserved
+        </p>
+    </div>
+
+</footer>

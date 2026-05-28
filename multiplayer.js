@@ -316,4 +316,4 @@ function finishRace() {
   document.getElementById('raceResult').classList.remove('hidden');
   window._lastResult = { wpm, acc, name: user?.username || 'Player', type: 'Multiplayer Race', detail: 'Race Completed' };
   launchConfetti();
-}
+} 
