@@ -214,12 +214,12 @@ function spawnZombie() {
   const text = pool[Math.floor(Math.random() * pool.length)];
   const side = Math.random() > 0.5 ? 'left' : 'right';
   gameState.words.push({
-    text, y: 50 + Math.random() * (gameState.canvas.height - 100),
+    text, y: 50 + Math.random() * (gameState.canvas.height - 60),
     x: side === 'left' ? -50 : canvas.width + 50,
     targetX: canvas.width / 2,
-    speed: (0.3 + gameState.level * 0.1) * (side === 'left' ? 1 : -1),
+    speed: (1.3 + gameState.level * 0.1) * (side === 'left' ? 1 : -1),
     emoji: ['🧟','🧟‍♀️','👻','💀'][Math.floor(Math.random()*4)],
-    color: '#ff3366'
+    color: 'rgba(255,51,102,0.8)'
   });
 }
 
@@ -228,7 +228,7 @@ function zombieLoop() {
   const ctx = gameState.ctx;
   const canvas = gameState.canvas;
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#030812';
+  ctx.fillStyle = '#000000';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   // Ground
@@ -244,7 +244,7 @@ function zombieLoop() {
     if (reachedCenter) {
       gameState.words.splice(i, 1);
       loseLife();
-      addParticles(midX, canvas.height - 60, '#ff3366');
+      addParticles(midX, canvas.height - 90, '#ff3366');
       return;
     }
     ctx.font = '30px serif';
@@ -446,4 +446,396 @@ function drawParticles(ctx) {
     ctx.shadowBlur = 0;
   });
   ctx.globalAlpha = 1;
+}
+
+
+// ===== START GAME =====
+function startGame(type) {
+  gameState.type = type;
+  gameState.score = 0;
+  gameState.lives = 3;
+  gameState.level = 1;
+
+  gameState.words = [];
+  gameState.particles = [];
+  gameState.running = true;
+
+  document.getElementById('gameArea').classList.remove('hidden');
+
+  document.getElementById('gameScore').textContent = 'Score: 0';
+  document.getElementById('gameLives').textContent = 'Lives: ❤️❤️❤️';
+  document.getElementById('gameLevel').textContent = 'Level: 1';
+
+  const inp = document.getElementById('gameInput');
+  inp.value = '';
+  inp.focus();
+  inp.placeholder = 'Type here...';
+
+  const canvas = document.getElementById('gameCanvas');
+
+  gameState.canvas = canvas;
+
+  // Responsive canvas
+  canvas.width = canvas.offsetWidth;
+  canvas.height = 400;
+
+  gameState.ctx = canvas.getContext('2d');
+
+  cancelAnimationFrame(gameState.animFrame);
+  clearInterval(gameState.timer);
+
+  if (type === 'wordfall') startWordFall();
+  else if (type === 'zombie') startZombie();
+  else if (type === 'balloon') startBalloon();
+  else if (type === 'typeracer') startTypeRacer();
+
+  inp.onkeydown = (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+
+      const val = inp.value.trim().toLowerCase();
+
+      if (val) {
+        handleGameWord(val);
+        inp.value = '';
+      }
+    }
+  };
+}
+// ===== WORD FALL LOOP =====
+function gameLoop() {
+  if (!gameState.running) return;
+
+  const ctx = gameState.ctx;
+  const canvas = gameState.canvas;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Background
+  ctx.fillStyle = 'rgba(3,8,18,0.9)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Grid
+  ctx.strokeStyle = 'rgba(0,245,255,0.05)';
+  ctx.lineWidth = 1;
+
+  for (let x = 0; x < canvas.width; x += 40) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, canvas.height);
+    ctx.stroke();
+  }
+
+  for (let y = 0; y < canvas.height; y += 40) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(canvas.width, y);
+    ctx.stroke();
+  }
+
+  // Danger line
+  ctx.strokeStyle = 'rgba(255,51,102,0.4)';
+  ctx.lineWidth = 2;
+
+  ctx.setLineDash([10, 5]);
+
+  ctx.beginPath();
+  ctx.moveTo(0, canvas.height - 40);
+  ctx.lineTo(canvas.width, canvas.height - 40);
+  ctx.stroke();
+
+  ctx.setLineDash([]);
+
+  const currentInput =
+    document.getElementById('gameInput').value.toLowerCase();
+
+  // IMPORTANT FIX:
+  // reverse loop to avoid splice bugs
+  for (let i = gameState.words.length - 1; i >= 0; i--) {
+
+    const w = gameState.words[i];
+
+    w.y += w.speed;
+
+    if (w.y > canvas.height - 40) {
+      gameState.words.splice(i, 1);
+      loseLife();
+      continue;
+    }
+
+    ctx.shadowColor = w.color;
+    ctx.shadowBlur = 15;
+
+    ctx.font = `bold ${14 + w.text.length}px "Share Tech Mono"`;
+
+    if (
+      currentInput &&
+      w.text.toLowerCase().startsWith(currentInput)
+    ) {
+      ctx.fillStyle = '#ffd700';
+      ctx.shadowColor = '#ffd700';
+    } else {
+      ctx.fillStyle = w.color;
+    }
+
+    ctx.textAlign = 'center';
+
+    ctx.fillText(w.text, w.x, w.y);
+
+    ctx.shadowBlur = 0;
+  }
+
+  drawParticles(ctx);
+
+  gameState.animFrame =
+    requestAnimationFrame(gameLoop);
+}
+// ===== BALLOON LOOP =====
+function balloonLoop() {
+
+  if (!gameState.running) return;
+
+  const ctx = gameState.ctx;
+  const canvas = gameState.canvas;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // REAL gradient fix
+  const gradient = ctx.createLinearGradient(
+    0,
+    0,
+    0,
+    canvas.height
+  );
+
+  gradient.addColorStop(0, '#030812');
+  gradient.addColorStop(1, '#06192d');
+
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Stars
+  ctx.fillStyle = 'rgba(255,255,255,0.4)';
+
+  for (let i = 0; i < 30; i++) {
+    ctx.beginPath();
+
+    ctx.arc(
+      (i * 67 + 13) % canvas.width,
+      (i * 43 + 7) % canvas.height,
+      1,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.fill();
+  }
+
+  const currentInput =
+    document.getElementById('gameInput').value.toLowerCase();
+
+  // reverse loop fix
+  for (let i = gameState.words.length - 1; i >= 0; i--) {
+
+    const w = gameState.words[i];
+
+    w.y += w.speed;
+    w.wobble += 0.05;
+
+    w.x += Math.sin(w.wobble) * 0.5;
+
+    if (w.y < -100) {
+      gameState.words.splice(i, 1);
+      loseLife();
+      continue;
+    }
+
+    const matching =
+      currentInput &&
+      w.text.toLowerCase().startsWith(currentInput);
+
+    ctx.shadowColor =
+      matching ? '#ffd700' : w.color;
+
+    ctx.shadowBlur = matching ? 25 : 10;
+
+    ctx.fillStyle =
+      matching ? '#ffd700' : w.color;
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+      w.x,
+      w.y,
+      w.radius,
+      w.radius * 1.2,
+      0,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.fill();
+
+    // String
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)';
+    ctx.lineWidth = 1.5;
+
+    ctx.beginPath();
+
+    ctx.moveTo(w.x, w.y + w.radius * 1.2);
+
+    ctx.lineTo(
+      w.x + Math.sin(w.wobble * 2) * 15,
+      w.y + w.radius * 2
+    );
+
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+
+    // Text
+    ctx.fillStyle = '#000';
+
+    ctx.font = `bold ${
+      Math.max(10, 14 - w.text.length)
+    }px "Share Tech Mono"`;
+
+    ctx.textAlign = 'center';
+
+    ctx.fillText(w.text, w.x, w.y + 5);
+  }
+
+  drawParticles(ctx);
+
+  gameState.animFrame =
+    requestAnimationFrame(balloonLoop);
+}
+
+// ===== PARTICLES =====
+function drawParticles(ctx) {
+
+  for (let i = gameState.particles.length - 1; i >= 0; i--) {
+
+    const p = gameState.particles[i];
+
+    p.x += p.vx;
+    p.y += p.vy;
+
+    p.vy += 0.2;
+
+    p.life -= 0.04;
+
+    if (p.life <= 0) {
+      gameState.particles.splice(i, 1);
+      continue;
+    }
+
+    ctx.globalAlpha = p.life;
+
+    ctx.fillStyle = p.color;
+
+    ctx.shadowColor = p.color;
+    ctx.shadowBlur = 5;
+
+    ctx.beginPath();
+
+    ctx.arc(
+      p.x,
+      p.y,
+      p.size * p.life,
+      0,
+      Math.PI * 2
+    );
+
+    ctx.fill();
+
+    ctx.shadowBlur = 0;
+  }
+
+  ctx.globalAlpha = 1;
+}
+
+// ===== TYPE RACER WPM FIX =====
+function renderTypeRacer() {
+
+  const ctx = gameState.ctx;
+  const canvas = gameState.canvas;
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = '#030812';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const input = gameState.racer.input;
+  const text = gameState.racer.text;
+
+  const elapsed =
+    (Date.now() - gameState.racer.startTime) / 1000;
+
+  // better WPM formula
+  const charsTyped = input.length;
+  const wpm =
+    elapsed > 0
+      ? Math.round((charsTyped / 5 / elapsed) * 60)
+      : 0;
+
+  const timeLeft = Math.max(0, 60 - elapsed);
+
+  ctx.fillStyle = '#00f5ff';
+
+  ctx.font = 'bold 24px Orbitron';
+
+  ctx.fillText(
+    `${Math.ceil(timeLeft)}s | ${wpm} WPM`,
+    20,
+    40
+  );
+
+  ctx.font = '18px "Share Tech Mono"';
+
+  let x = 20;
+  let y = 100;
+
+  const maxW = canvas.width - 40;
+
+  for (let i = 0; i < Math.min(text.length, 300); i++) {
+
+    let color = '#8bacc8';
+
+    if (i < input.length) {
+      color =
+        input[i] === text[i]
+          ? '#00ff88'
+          : '#ff3366';
+    } else if (i === input.length) {
+      color = '#ffd700';
+    }
+
+    ctx.fillStyle = color;
+
+    const ch = text[i];
+
+    if (ch === ' ') {
+
+      if (x + 10 > maxW) {
+        x = 20;
+        y += 30;
+      }
+
+      x += 8;
+
+    } else {
+
+      ctx.fillText(ch, x, y);
+
+      x += 11;
+    }
+
+    if (x > maxW) {
+      x = 20;
+      y += 30;
+    }
+
+    if (y > canvas.height - 30) break;
+  }
 }
